@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alertes Personnalisées Stylisées</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #2c3e50, #1a1a2e);
+        color: #fff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      h1 {
+        color: #e8e119;
+        margin-bottom: 20px;
+        font-size: 2.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      p {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        padding: 12px 25px;
+        color: white;
+        background: #3498db;
+        font-size: 1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s ease;
+        outline: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      #successBtn {
+        background: #2ecc71;
+      }
+
+      #errorBtn {
+        background: #e74c3c;
+      }
+
+      #warningBtn {
+        background: #f39c12;
+      }
+
+      #infoBtn {
+        background: #3498db;
+      }
+
+      /* Styles pour l'alerte personnalisée */
+      .alert-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .alert-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .alert-box {
+        width: 90%;
+        max-width: 450px;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transform: scale(0.7);
+        transition: transform 0.4s ease;
+      }
+
+      .alert-overlay.active .alert-box {
+        transform: scale(1);
+      }
+
+      .alert-header {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      .alert-icon {
+        font-size: 2.5rem;
+        margin-right: 15px;
+      }
+
+      .alert-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+
+      .alert-content {
+        padding: 25px;
+        color: #333;
+        text-align: center;
+      }
+
+      .alert-message {
+        font-size: 1.1rem;
+        line-height: 1.5;
+        margin-bottom: 20px;
+      }
+
+      .alert-footer {
+        padding: 15px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .alert-button {
+        padding: 10px 25px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.3s ease;
+      }
+
+      .alert-button:hover {
+        background: #2980b9;
+      }
+
+      /* Styles spécifiques pour chaque type d'alerte */
+      .success .alert-header {
+        background: #2ecc71;
+      }
+
+      .error .alert-header {
+        background: #e74c3c;
+      }
+
+      .warning .alert-header {
+        background: #f39c12;
+      }
+
+      .info .alert-header {
+        background: #3498db;
+      }
+
+      /* Animation d'entrée */
+      @keyframes bounceIn {
+        0% {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .alert-box {
+        animation: bounceIn 0.5s forwards;
+      }
+
+      /* Responsive */
+      @media (max-width: 600px) {
+        .buttons {
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+        }
+
+        .alert-box {
+          width: 95%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Alertes Personnalisées Stylisées</h1>
+      <p>
+        Cliquez sur les boutons ci-dessous pour afficher différents types
+        d'alertes stylisées avec des animations.
+      </p>
+
+      <div class="buttons">
+        <button id="successBtn">Alerte Réussite</button>
+        <button id="errorBtn">Alerte Erreur</button>
+        <button id="warningBtn">Alerte Avertissement</button>
+        <button id="infoBtn">Alerte Information</button>
+      </div>
+    </div>
+
+    <!-- Modèle d'alerte personnalisée -->
+    <div class="alert-overlay" id="alertOverlay">
+      <div class="alert-box">
+        <div class="alert-header">
+          <i class="alert-icon" id="alertIcon"></i>
+          <div class="alert-title" id="alertTitle">Titre</div>
+        </div>
+        <div class="alert-content">
+          <div class="alert-message" id="alertMessage">
+            Message d'alerte ici
+          </div>
+          <div class="alert-footer">
+            <button class="alert-button" id="alertButton">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sélection des éléments
+      const successBtn = document.getElementById("successBtn");
+      const errorBtn = document.getElementById("errorBtn");
+      const warningBtn = document.getElementById("warningBtn");
+      const infoBtn = document.getElementById("infoBtn");
+      const alertOverlay = document.getElementById("alertOverlay");
+      const alertIcon = document.getElementById("alertIcon");
+      const alertTitle = document.getElementById("alertTitle");
+      const alertMessage = document.getElementById("alertMessage");
+      const alertButton = document.getElementById("alertButton");
+
+      // Fonction pour afficher une alerte personnalisée
+      function showAlert(type, title, message) {
+        // Reset des classes
+        alertOverlay.className = "alert-overlay";
+
+        // Application du style selon le type
+        alertOverlay.classList.add("active");
+        alertOverlay.classList.add(type);
+
+        // Configuration de l'icône
+        switch (type) {
+          case "success":
+            alertIcon.className = "alert-icon fas fa-check-circle";
+            break;
+          case "error":
+            alertIcon.className = "alert-icon fas fa-exclamation-circle";
+            break;
+          case "warning":
+            alertIcon.className = "alert-icon fas fa-exclamation-triangle";
+            break;
+          case "info":
+            alertIcon.className = "alert-icon fas fa-info-circle";
+            break;
+        }
+
+        // Configuration du titre et du message
+        alertTitle.textContent = title;
+        alertMessage.textContent = message;
+      }
+
+      // Fonction pour fermer l'alerte
+      function closeAlert() {
+        alertOverlay.classList.remove("active");
+      }
+
+      // Gestion des événements
+      successBtn.addEventListener("click", () => {
+        showAlert(
+          "success",
+          "Succès",
+          "Votre action a été réalisée avec succès !"
+        );
+      });
+
+      errorBtn.addEventListener("click", () => {
+        showAlert(
+          "error",
+          "Erreur",
+          "Une erreur est survenue. Veuillez réessayer."
+        );
+      });
+
+      warningBtn.addEventListener("click", () => {
+        showAlert(
+          "warning",
+          "Attention",
+          "Ceci est une action importante. Veuillez confirmer."
+        );
+      });
+
+      infoBtn.addEventListener("click", () => {
+        showAlert(
+          "info",
+          "Information",
+          "Ceci est une information importante pour vous."
+        );
+      });
+
+      alertButton.addEventListener("click", closeAlert);
+
+      // Fermer l'alerte en cliquant en dehors de la boîte
+      alertOverlay.addEventListener("click", (e) => {
+        if (e.target === alertOverlay) {
+          closeAlert();
+        }
+      });
+
+      // Fermer l'alerte avec la touche Échap
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && alertOverlay.classList.contains("active")) {
+          closeAlert();
+        }
+      });
+    </script>
+  </body>
+</html>
